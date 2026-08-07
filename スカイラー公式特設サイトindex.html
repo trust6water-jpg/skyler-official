@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>スカイラー（Skyler）| 高校生謎解き制作団体</title>
+    
+    <!-- 丸ゴシック体フォント（M PLUS Rounded 1c）の読み込み -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'M PLUS Rounded 1c', sans-serif;
+            color: #334e68;
+            line-height: 1.8;
+            background: linear-gradient(180deg, #b2ebf2 0%, #80deea 50%, #4dd0e1 100%);
+            background-attachment: fixed;
+            padding-top: 90px;
+            padding-bottom: 40px;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* --------------------------------------
+           1. 動く雲の背景アニメーション
+        -------------------------------------- */
+        .cloud-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .cloud {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.55);
+            border-radius: 100px;
+            filter: blur(3px);
+            animation: moveClouds linear infinite;
+        }
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.55);
+            border-radius: 50%;
+        }
+        .cloud1 {
+            width: 170px; height: 60px;
+            top: 15%;
+            animation-duration: 28s;
+        }
+        .cloud1::before { width: 80px; height: 80px; top: -35px; left: 25px; }
+        .cloud1::after { width: 60px; height: 60px; top: -20px; right: 25px; }
+
+        .cloud2 {
+            width: 240px; height: 80px;
+            top: 45%;
+            animation-duration: 40s;
+            animation-delay: -15s;
+            opacity: 0.7;
+        }
+        .cloud2::before { width: 100px; height: 100px; top: -45px; left: 35px; }
+        .cloud2::after { width: 80px; height: 80px; top: -30px; right: 35px; }
+
+        .cloud3 {
+            width: 130px; height: 50px;
+            top: 75%;
+            animation-duration: 22s;
+            animation-delay: -5s;
+        }
+        .cloud3::before { width: 60px; height: 60px; top: -25px; left: 15px; }
+        .cloud3::after { width: 50px; height: 50px; top: -15px; right: 15px; }
+
+        @keyframes moveClouds {
+            0% { transform: translateX(-250px); }
+            100% { transform: translateX(100vw); }
+        }
+
+        /* --------------------------------------
+           2. 右上固定ヘッダー
+        -------------------------------------- */
+        .sticky-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            background-color: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 5%;
+            box-shadow: 0 4px 20px rgba(0, 150, 180, 0.15);
+            border-bottom: 3px solid #00acc1;
+        }
+
+        .cta-btn-sticky {
+            background: linear-gradient(45deg, #ff6b6b, #ee5253);
+            color: #fff;
+            padding: 10px 22px;
+            font-weight: 800;
+            font-size: 0.95rem;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 4px 12px rgba(238, 82, 83, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .cta-btn-sticky:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(238, 82, 83, 0.4);
+        }
+
+        .header-logo-img {
+            height: 55px;
+            width: auto;
+            object-fit: contain;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+
+        /* コンテナ */
+        .card-ribbon-style {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            border-top: 8px solid #00acc1;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        /* --------------------------------------
+           3. ヒーローセクション（白枠なし・浮かび上がるアニメーション付き）
+        -------------------------------------- */
+        .hero-banner-clean {
+            text-align: center;
+            padding: 40px 10px 30px 10px;
+            margin-bottom: 20px;
+        }
+
+        .hero-logo-animated {
+            max-width: 100%;
+            width: 600px;
+            height: auto;
+            filter: drop-shadow(0 15px 25px rgba(0, 150, 180, 0.25));
+            
+            opacity: 0;
+            transform: translateY(60px) scale(0.95);
+            
+            animation: 
+                logoFloatUp 1.2s cubic-bezier(0.16, 1, 0.3, 1) 0.2s forwards,
+                logoHover 4s ease-in-out 1.5s infinite alternate;
+        }
+
+        @keyframes logoFloatUp {
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        @keyframes logoHover {
+            0% {
+                transform: translateY(0);
+            }
+            100% {
+                transform: translateY(-12px);
+            }
+        }
+
+       
+
+        /* ふわっとアニメーション */
+        .fade-in {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1), transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
+        }
+        .fade-in.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --------------------------------------
+           3. セクションごとの枠線デザイン
+        -------------------------------------- */
+        .card-section {
+            padding: 35px 25px;
+            margin-bottom: 35px;
+            position: relative;
+        }
+
+        h2 {
+            text-align: center;
+            color: #00838f;
+            margin-bottom: 20px;
+            line-height: 1.5;
+            font-weight: 800;
+            font-size: 1.4rem;
+        }
+
+        /* 枠パターン1：ふんわりもこもこ風 */
+        .card-cloud-style {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 35px;
+            box-shadow: 0 10px 25px rgba(0, 150, 180, 0.12);
+            border: 4px solid #ffffff;
+        }
+
+        /* 枠パターン2：ポップな二重ステッチ風 */
+        .card-stitch-style {
+            background-color: rgba(255, 255, 255, 0.92);
+            border-radius: 20px;
+            border: 3px dashed #00acc1;
+            outline: 6px solid rgba(255, 255, 255, 0.8);
+            box-shadow: 0 8px 20px rgba(0, 120, 150, 0.1);
+        }
+
+        /* 枠パターン3：水色グラデーション枠（文字色を白色・背景を濃い水色に変更） */
+        .card-gradient-style {
+            background: linear-gradient(135deg, #00acc1 0%, #00838f 100%);
+            border-radius: 24px;
+            padding: 40px 25px;
+            box-shadow: 0 12px 30px rgba(0, 131, 143, 0.3);
+            border: 4px solid #ffffff;
+            position: relative;
+        }
+        .card-gradient-style h2 {
+            color: #ffffff; /* 文字色を白色に変更 */
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15); /* 読みやすくするための文字影 */
+            margin: 0;
+            font-size: 1.3rem;
+        }
+
+        /* 枠パターン4：水色リボン風枠 */
+        .card-ribbon-style {
+            background-color: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            border-top: 8px solid #00acc1;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        /* メインビジュアル */
+        .hero-banner {
+            text-align: center;
+        }
+        .hero-img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 20px;
+        }
+
+        /* 企画内容（夜明け前の動物園） */
+        .story-section {
+            background: linear-gradient(180deg, #102a43 0%, #243b53 100%);
+            color: #f0f4f8;
+            padding: 30px 25px;
+            border-radius: 20px;
+            box-shadow: inset 0 0 15px rgba(0,0,0,0.3);
+            margin-top: 15px;
+        }
+        .story-img {
+            width: 100%;
+            max-width: 500px;
+            display: block;
+            margin: 0 auto 20px auto;
+            border-radius: 12px;
+        }
+
+        /* NEWS / クラウドファンディング案内 */
+        .news-box {
+            background-color: #f8fdfe;
+            padding: 25px 20px;
+            border-radius: 16px;
+            border: 2px solid #b2ebf2;
+            text-align: center;
+        }
+        .news-item strong {
+            display: block;
+            color: #00838f;
+            font-size: 1.2em;
+            margin-bottom: 8px;
+        }
+        .cf-btn {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 12px 28px;
+            background: linear-gradient(45deg, #ff6b6b, #ee5253);
+            color: #ffffff;
+            font-weight: 800;
+            font-size: 1rem;
+            border-radius: 50px;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(238, 82, 83, 0.3);
+            transition: all 0.3s ease;
+        }
+        .cf-btn:hover {
+            transform: translateY(-2px) scale(1.03);
+            box-shadow: 0 6px 20px rgba(238, 82, 83, 0.4);
+        }
+
+        /* SNS ボタン */
+        .sns-btn-group {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+        .sns-btn {
+            display: inline-block;
+            padding: 12px 28px;
+            background-color: #ffffff;
+            color: #00acc1;
+            border: 2px solid #00acc1;
+            border-radius: 50px;
+            font-weight: 800;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(0, 172, 193, 0.1);
+        }
+        .sns-btn:hover {
+            background-color: #00acc1;
+            color: #ffffff;
+            transform: translateY(-3px);
+            box-shadow: 0 6px 15px rgba(0, 172, 193, 0.25);
+        }
+
+        /* フッター */
+        footer {
+            text-align: center;
+            padding: 20px;
+            font-size: 0.9em;
+            color: #ffffff;
+            font-weight: 700;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 背景の動く雲 -->
+    <div class="cloud-container">
+        <div class="cloud cloud1"></div>
+        <div class="cloud cloud2"></div>
+        <div class="cloud cloud3"></div>
+    </div>
+
+    <!-- 右上固定ヘッダー -->
+    <div class="sticky-header">
+        <a href="https://camp-fire.jp/projects/966028/view?utm_campaign=cp_po_share_c_msg_projects_show" target="_blank" rel="noopener noreferrer" class="cta-btn-sticky">プロジェクトを応援する！！</a>
+        <a href="#">
+            <img src="スカイラー.PNG" alt="スカイラー ロゴ" class="header-logo-img">
+        </a>
+    </div>
+
+    <div class="container">
+
+    <div class="container">
+
+        <!-- ヒーローロゴ（白カード削除＆浮き上がり演出追加） -->
+        <div class="hero-banner-clean">
+            <img src="スカイラー.PNG" alt="スカイラー" class="hero-logo-animated">
+        </div>
+
+        <!-- ご挨拶 -->
+        <section class="card-section card-stitch-style fade-in">
+            <h2>高校生脱出ゲーム2026へ</h2>
+            <p style="text-align: center; font-size: 1.05rem;">
+                こんにちは！高校生謎解き制作団体「スカイラー」です！<br>
+                私たちは、ガールズ6名でオリジナルの謎解きゲームを企画・制作しています！！
+            </p>
+        </section>
+
+        <!-- 本選出場案内（文字色：白色） -->
+        <section class="card-section card-gradient-style fade-in">
+            <h2>
+                この度、「高校生脱出ゲーム甲子園」の<br>
+                予選を通過し、見事<br>
+                本選への出場が決定しました！！
+            </h2>
+        </section>
+
+        <!-- 企画内容 -->
+        <section class="card-section card-ribbon-style fade-in">
+            <h2>脱出ゲーム企画内容</h2>
+            <div class="story-section">
+                <img src="動物園メインビジュアル.png" alt="脱出ゲームメインビジュアル" class="story-img">
+                <p style="line-height: 1.9;">
+                    舞台は夜明け前の動物園。<br>
+                    檻の中で目を覚ました、4匹の奇妙な動物たち。<br>
+                    制限時間は30分。<br>
+                    各自に配られた「動物の言語カード」を駆使して挑む、ストーリー重視の新型リアル脱出ゲームが幕を開ける！<br>
+                    園内に散りばめられた謎を解き、警備員の目を盗んで、この檻から脱出することはできるのか？<br><br>
+                    そして、最後に待ち受ける衝撃の真実とは――。<br><br>
+                    <strong style="color: #4dd0e1; font-size: 1.15rem; display: block; text-align: center;">さあ、あなたたちの自由を掴み取れ。</strong>
+                </p>
+            </div>
+        </section>
+
+        <!-- NEWS（クラウドファンディング始動） -->
+        <section class="card-section card-cloud-style fade-in">
+            <h2>NEWS 📢</h2>
+            <div class="news-box">
+                <div class="news-item">
+                    <strong>クラウドファンディング始動中！！🔥</strong>
+                    <p style="margin-top: 10px;">
+                        プロジェクトのクラウドファンディングがスタートしました！<br>
+                        本選を最高のものにするため、温かいご支援・ご協力のほどよろしくお願いいたします！✨
+                    </p>
+                    <a href="https://camp-fire.jp/projects/966028/view?utm_campaign=cp_po_share_c_msg_projects_show" target="_blank" rel="noopener noreferrer" class="cf-btn">
+                        CAMPFIREで支援・詳細を見る 支援よろしくお願いします！
+                    </a>
+                </div>
+                <hr style="margin: 20px 0; border: none; border-top: 2px dashed #b2ebf2;">
+                <div class="news-item">
+                    <strong style="font-size: 1em; color: #334e68;">公式SNSアカウント開設中！</strong>
+                    <p>X公式アカウントおよびInstagram公式アカウントを作成いたしました！最新情報はSNSからも更新中！</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SNS リンク -->
+        <section class="card-section card-stitch-style fade-in" style="text-align: center;">
+            <h2>OFFICIAL SNS</h2>
+            <p>フォロー＆応援よろしくお願いいたします！</p>
+            <div class="sns-btn-group">
+                <a href="https://x.com/atbui4lz2r45899" target="_blank" rel="noopener noreferrer" class="sns-btn">X (旧Twitter)</a>
+                <a href="https://www.instagram.com/skyler.escapegame" target="_blank" rel="noopener noreferrer" class="sns-btn">Instagram</a>
+            </div>
+        </section>
+
+        <!-- フッター -->
+        <footer>
+            <p>SkylerEscapeGame.com</p>
+            <p>&copy; 2026 Skyler All Rights Reserved.</p>
+        </footer>
+
+    </div>
+
+    <!-- スクロール検知アニメーション -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function() {
+            const observerOptions = {
+                root: null,
+                rootMargin: '0px 0px -40px 0px',
+                threshold: 0.1
+            };
+
+            const observer = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            const fadeElements = document.querySelectorAll('.fade-in');
+            fadeElements.forEach(el => observer.observe(el));
+        });
+    </script>
+
+</body>
+</html>
